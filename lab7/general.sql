@@ -138,7 +138,6 @@ SELECT
     r.RoleName, r.ChatPrefix
 FROM dbo.Player p INNER JOIN dbo.Role r
     ON p.RoleID = r.RoleID
-WITH CHECK OPTION;
 GO
 
 SELECT Username, RoleName, ChatPrefix FROM dbo.PlayerInfo_Qry WHERE Username = 'bob'
@@ -161,7 +160,7 @@ SELECT
     r.RoleName, r.ChatPrefix
 FROM dbo.Player AS p
 INNER JOIN dbo.Role AS r
-    ON p.RoleID = r.RoleID;
+    ON p.RoleID = r.RoleID
 GO
 
 
