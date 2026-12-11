@@ -30,10 +30,6 @@ CREATE TABLE dbo.World (
 );
 GO
 
--- SCOPE_IDENTITY - текущая сессия и область видимости, не реагирует на тригеры
--- @@identity - текущая сессия и любая облать видимости, включая тригеры 
--- ident-current - конкретная таблица
-
 
 INSERT INTO dbo.World (WorldName, Seed) VALUES ('world', -4172144997902289642);
 SELECT SCOPE_IDENTITY(), @@IDENTITY, IDENT_CURRENT('dbo.World');
@@ -93,8 +89,8 @@ CREATE SEQUENCE dbo.RoleSeq AS TINYINT
     START WITH 1 
     INCREMENT BY 1 
     MINVALUE 1 MAXVALUE 255 
-    NO CYCLE -- после достижения 255 останавливаемся 
-    NO CACHE; -- каждый вызов next value пишет в журнал транзакций и на диск
+    NO CYCLE
+    NO CACHE;
 
 GO
 CREATE TABLE dbo.Role (
