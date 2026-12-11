@@ -45,16 +45,16 @@ GO
 
 INSERT INTO dbo.World (WorldName, Seed, GameMode, BorderSize, Dimension)
 VALUES
-    ('Home Survival',     8675309123,           0, 59999968, 0),
-    ('Creative Sandbox', -4172144997902289642,  1, 10000,    0),
-    ('Lost Isles',        1234567890123,        2, 5000,     0),
-    ('Spectator Arena',   42,                   3, 2000,     0),
-    ('Nether Fortress',  -987654321,            0, 29999984, 1),
-    ('Nether Builders',   777777,               1, 1000,     1),
-    ('End Parkour',       2024,                 2, 500,      2),
-    ('Tiny Border Test', -1,                    0, 1,        0),
-    ('Creative Skyblock', 31415926,             1, 15000,    0),
-    ('Defaults Only',     100500,      DEFAULT, DEFAULT, DEFAULT);
+    ('Home Survival',     8675309123,0, 59999968, 0),
+    ('Creative Sandbox', -4172144997902289642,1, 10000,0),
+    ('Lost Isles',        1234567890123,2, 5000,0),
+    ('Spectator Arena',   42,3, 2000,0),
+    ('Nether Fortress',  -987654321,0, 29999984, 1),
+    ('Nether Builders',   777777,1, 1000,1),
+    ('End Parkour',       2024,2, 500,2),
+    ('Tiny Border Test', -1,0, 1,0),
+    ('Creative Skyblock', 31415926,1, 15000,0),
+    ('Defaults Only', 100500);
 GO
 
 CREATE VIEW dbo.WorldInfo_Qry AS
@@ -146,6 +146,9 @@ SELECT Username, RoleName, ChatPrefix FROM dbo.PlayerInfo_Qry WHERE Username = '
 CREATE NONCLUSTERED INDEX World_Idx
 ON dbo.World (Seed)
 INCLUDE (WorldName, GameMode, BorderSize);
+GO
+
+SELECT WorldName, GameMode, BorderSize FROM dbo.World WHERE Seed BETWEEN 1000 AND 10000000000;
 GO
 
 --4
