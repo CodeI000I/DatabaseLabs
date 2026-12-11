@@ -152,11 +152,11 @@ SELECT WorldName, GameMode, BorderSize FROM dbo.World WHERE Seed BETWEEN 1000 AN
 GO
 
 --4
-SET QUOTED_IDENTIFIER ON; -- требуется для индексированного представления на момент создания
+SET QUOTED_IDENTIFIER ON; 
 GO
 
 ALTER VIEW dbo.PlayerInfo_Qry
-WITH SCHEMABINDING -- привязка представления к структуре базовых таблиц, не позволит сделать что-то ломающее представление 
+WITH SCHEMABINDING 
 AS
 SELECT
     p.Username, p.PlayerUUID, p.LastSeenAt,
