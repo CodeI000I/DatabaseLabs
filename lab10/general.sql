@@ -66,10 +66,13 @@ BEGIN
 END;
 GO
 
+-- s (shared) блокирует другим запись
+-- x (exclusive) другим чтение и запись 
+-- u (update) предотвращает дедлок при взаимном s, когда один хочет писать   
 --t2
 USE Lab10DB;
 
---read uncomitted
+--read uncomitted - ничего не ставит
 -- T1
 BEGIN TRANSACTION;
 UPDATE dbo.World SET BorderSize = 1 WHERE WorldID = 1;
@@ -89,7 +92,7 @@ SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 GO
 
 
---read commited 
+--read commited - ставит x на данныеб, s ждет пока снимется x
 -- T1
 BEGIN TRANSACTION;
 UPDATE dbo.World SET BorderSize = 1 WHERE WorldID = 1;
@@ -108,7 +111,7 @@ GO
 ROLLBACK TRANSACTION;
 GO
 
---2.2 невоспроизводимое чтение
+--2.2 невоспроизводимое чтение, сняли s после чтения до конца транзакции
 --T1
 EXEC dbo.ResetData;
 GO
@@ -131,7 +134,7 @@ COMMIT TRANSACTION;
 GO
 
 
---repeatable read
+--repeatable read не снимаем s до конца транзакции, t2 ждет до конца транзкции
 --T1
 EXEC dbo.ResetData;
 GO
@@ -157,7 +160,7 @@ COMMIT TRANSACTION;
 SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 GO
 
---phantom
+--phantom не накладывается блокировка на диапазон ключей
 --t1
 EXEC dbo.ResetData;
 GO
@@ -178,7 +181,7 @@ SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 GO
 
 
---serialize
+--serialize накладывается ranges-s блокировка на диапазон ключей
 --t1
 EXEC dbo.ResetData;
 GO
@@ -203,7 +206,7 @@ SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 GO
 
 
---snapshot
+--snapshot x блокировка на обновляемые данные все таки ставится
 --t1
 EXEC dbo.ResetData;
 GO
@@ -221,7 +224,32 @@ GO
 --t1
 SELECT BorderSize FROM dbo.World WHERE WorldID = 1;
 GO
-UPDATE dbo.World SET BorderSize = 999 WHERE WorldID = 1;
+UPDATE dbo.World SET BorderSize = 999 WHERE WorldID = 1; --уже обновили в t2
 GO --ошибка и автооткат
 
 SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+GO
+
+--snapshot write skew - хотя бы у одного из двух миров размер границы должен оставаться больше 1000
+--t1
+EXEC dbo.ResetData;
+SET TRANSACTION ISOLATION LEVEL SNAPSHOT;
+BEGIN TRANSACTION;
+IF EXISTS (SELECT 1 FROM dbo.World WHERE WorldID = 2 AND BorderSize >= 1000)
+    UPDATE dbo.World SET BorderSize = 1 WHERE WorldID = 1;
+GO
+
+-- t2
+SET TRANSACTION ISOLATION LEVEL SNAPSHOT;
+BEGIN TRANSACTION;
+IF EXISTS (SELECT 1 FROM dbo.World WHERE WorldID = 1 AND BorderSize >= 1000)
+    UPDATE dbo.World SET BorderSize = 1 WHERE WorldID = 2;
+COMMIT TRANSACTION;
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+GO
+
+--t1
+COMMIT TRANSACTION;
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
+SELECT WorldID, BorderSize FROM dbo.World
+GO
