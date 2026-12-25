@@ -165,6 +165,27 @@ RETURN
 );
 GO
 
+CREATE FUNCTION dbo.GetWorldsWithHex_v2()
+RETURNS @Result TABLE
+(
+    WorldID SMALLINT,
+    WorldName VARCHAR(64),
+    Seed BIGINT,
+    HexSeed VARCHAR(20)
+)
+AS
+BEGIN
+    INSERT INTO @Result (WorldID, WorldName, Seed, HexSeed)
+    SELECT WorldID,
+           WorldName,
+           Seed,
+           '0x' + CONVERT(VARCHAR(16), CAST(Seed AS VARBINARY(8)), 2)
+    FROM dbo.World;
+
+    RETURN;
+END;
+GO
+
 ALTER PROCEDURE dbo.GetAllWorlds
     @WorldCursor CURSOR VARYING OUTPUT
 AS
@@ -172,7 +193,7 @@ BEGIN
     SET @WorldCursor = CURSOR
     FORWARD_ONLY STATIC FOR
     SELECT WorldID, WorldName, Seed, HexSeed
-    FROM dbo.GetWorldsWithHex();
+    FROM dbo.GetWorldsWithHex_v2();
 
     OPEN @WorldCursor;
 END;

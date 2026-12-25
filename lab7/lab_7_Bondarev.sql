@@ -62,7 +62,6 @@ SELECT
     w.WorldID,
     w.WorldName,
     w.Seed,
-    w.GameMode,
     CASE w.GameMode
         WHEN 0 THEN 'Survival'
         WHEN 1 THEN 'Creative'
@@ -70,7 +69,6 @@ SELECT
         WHEN 3 THEN 'Spectator'
     END AS GameModeName,
     w.BorderSize,
-    w.Dimension,
     CASE w.Dimension
         WHEN 0 THEN 'Overworld'
         WHEN 1 THEN 'Nether'
@@ -170,3 +168,5 @@ GO
 CREATE UNIQUE CLUSTERED INDEX PlayerInfo_Qry_Idx
 ON dbo.PlayerInfo_Qry (PlayerUUID);
 GO
+
+SELECT * FROM dbo.PlayerInfo_Qry WITH (NOEXPAND, INDEX(PlayerInfo_Qry_Idx));
